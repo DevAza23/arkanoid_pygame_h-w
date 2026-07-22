@@ -1,5 +1,16 @@
 # PyGame Arkanoid
 
+## What was added
+
+Three new falling power-ups are available in the game:
+
+- **Paddle Shrink** (`S`, red) — halves the paddle width.
+- **Ball Speed Up** (`+`, orange) — increases every active ball's speed.
+- **Ball Speed Down** (`-`, blue) — decreases every active ball's speed.
+
+The bonuses spawn randomly from destroyed bricks, are shown as colored icons, and
+apply their effect when collected by the paddle.
+
 ## Requirements
 
 You'll need

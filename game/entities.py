@@ -1,3 +1,5 @@
+import random
+
 import pygame
 
 import settings as cfg
@@ -11,6 +13,7 @@ class Paddle:
         self.speed = cfg.PADDLE_SPEED
         self.vx = 0
         self.extended = False
+        self.shrunken = False
         self.laser = False
 
     def move(self, keys: pygame.key.ScancodeWrapper):
@@ -32,6 +35,24 @@ class Paddle:
     def draw(self, screen: pygame.Surface) -> None:
         """ Renders the Paddle on the screen. """
         pygame.draw.rect(screen, cfg.PADDLE_COLOR, self.rect, border_radius=5)
+
+    def extend(self) -> None:
+        """Make the paddle twice as wide, preserving its centre."""
+        if not self.extended:
+            center = self.rect.center
+            self.rect.width = cfg.PADDLE_WIDTH * 2
+            self.rect.center = center
+            self.extended = True
+            self.shrunken = False
+
+    def shrink(self) -> None:
+        """Make the paddle half its normal width, preserving its centre."""
+        if not self.shrunken:
+            center = self.rect.center
+            self.rect.width = cfg.PADDLE_WIDTH // 2
+            self.rect.center = center
+            self.shrunken = True
+            self.extended = False
 
 
 class Brick:
@@ -58,14 +79,16 @@ class Brick:
         pygame.draw.rect(screen, self.color, self.rect)
         pygame.draw.rect(screen, cfg.DARK_GRAY, self.rect, 2)
     
-    def hit(self) -> None:
-        """ Handles the Brick Hit. """
+    def hit(self) -> str | None:
+        """Handle a hit and return a bonus type when the brick is destroyed."""
         if self.hp > 0:
             self.hp -= 1
             if self.hp > 0:
                 self.color = cfg.BRICK_COLORS[self.hp]
-                return
-        return
+                return None
+            if random.random() < cfg.BONUS_PROBABILITY:
+                return random.choice(cfg.BONUS_TYPES)
+        return None
 
 class Ball:
     """ Ball Actor class. """
@@ -90,3 +113,43 @@ class Ball:
         """ Renders the Ball. """
         colour = cfg.BALL_COLOR
         pygame.draw.circle(screen, colour, self.rect.center, self.radius)
+
+    def change_speed(self, factor: float) -> None:
+        """Scale both velocity components while retaining the ball direction."""
+        self.vx *= factor
+        self.vy *= factor
+
+
+class Bonus:
+    """A falling power-up dropped by a destroyed brick."""
+
+    TYPES = {
+        "extend": {"color": cfg.GREEN, "letter": "E"},
+        "multiball": {"color": cfg.MAGENTA, "letter": "M"},
+        "laser": {"color": cfg.YELLOW, "letter": "L"},
+        "extra_life": {"color": cfg.CYAN, "letter": "1"},
+        "shrink": {"color": cfg.RED, "letter": "S"},
+        "speed_up": {"color": cfg.ORANGE, "letter": "+"},
+        "speed_down": {"color": cfg.BLUE, "letter": "-"},
+    }
+
+    _label_font: pygame.font.Font | None = None
+
+    def __init__(self, center: tuple[int, int], bonus_type: str) -> None:
+        self.type = bonus_type
+        self.rect = pygame.Rect(0, 0, 24, 24)
+        self.rect.center = center
+        self.vy = 3
+        props = self.TYPES[bonus_type]
+        self.color = props["color"]
+        self.letter = props["letter"]
+
+    def update(self) -> None:
+        self.rect.y += self.vy
+
+    def draw(self, screen: pygame.Surface) -> None:
+        pygame.draw.rect(screen, self.color, self.rect, border_radius=5)
+        if self._label_font is None:
+            type(self)._label_font = pygame.font.Font(None, 24)
+        text = self._label_font.render(self.letter, True, cfg.BLACK)
+        screen.blit(text, text.get_rect(center=self.rect.center))

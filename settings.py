@@ -37,7 +37,12 @@ MAX_BALL_SPEED_X = 8
 
 # --- Bonuses ---------------------------------------------------------------------
 BONUS_PROBABILITY = 0.3  # Chance that destroyed brick will drop a bonus
-BONUS_TYPES = ["extend", "multiball", "laser", "extra_life"]
+BONUS_TYPES = [
+    "extend", "multiball", "laser", "extra_life",
+    "shrink", "speed_up", "speed_down",
+]
+BALL_SPEED_UP_FACTOR = 1.25
+BALL_SPEED_DOWN_FACTOR = 0.8
 
 # --- Visual Effects -----------------------------------------------------------
 TRAIL_LENGTH = 6  # Ball's Motion Trail Length
@@ -58,6 +63,7 @@ YELLOW = (255, 255, 0)
 GREEN = (0, 255, 0)
 CYAN = (0, 255, 255)
 MAGENTA = (255, 0, 255)
+BLUE = (65, 105, 225)
 PADDLE_COLOR = CYAN
 BALL_COLOR = WHITE
 
